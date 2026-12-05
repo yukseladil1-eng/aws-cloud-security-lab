@@ -1,0 +1,43 @@
+# Terraform runtime and private state (keep .terraform.lock.hcl)
+**/.terraform/
+*.tfstate*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+crash.log
+crash.*.log
+# Secrets and authentication material
+.aws/
+.ssh/
+.env
+.env.*
+credentials
+*credentials*.json
+*token*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+# Raw evidence requires separate review
+*.log
+*.pcap
+*.pcapng
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.pdf
+*.zip
+*.bak
+*.backup
+.DS_Store
+__pycache__/
