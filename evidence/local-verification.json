@@ -1,0 +1,122 @@
+{
+  "review_date": "2026-12-05",
+  "timezone": "Europe/Riga",
+  "evidence_type": "Sanitized derived local verification summary; not raw historical output",
+  "tools": {
+    "terraform": "1.17.2",
+    "aws_provider": "6.74.0",
+    "trivy": "0.76.2",
+    "trivy_checks": "existing cache; --skip-check-update",
+    "check_bundle_digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058"
+  },
+  "terraform_validation": {
+    "valid": true,
+    "errors": 0,
+    "warnings": 0,
+    "mode": "Local validation using existing locked provider; no AWS apply or live plan"
+  },
+  "scans": {
+    "main": {
+      "target": "terraform",
+      "results": [
+        {
+          "file": ".",
+          "summary": {
+            "Successes": 69,
+            "Failures": 0
+          },
+          "findings": []
+        },
+        {
+          "file": "main.tf",
+          "summary": {
+            "Successes": 0,
+            "Failures": 1
+          },
+          "findings": [
+            {
+              "id": "AWS-0178",
+              "severity": "MEDIUM",
+              "title": "VPC Flow Logs is a feature that enables you to capture information about the IP traffic going to and from network interfaces in your VPC. After you've created a flow log, you can view and retrieve its data in Amazon CloudWatch Logs. It is recommended that VPC Flow Logs be enabled for packet \"Rejects\" for VPCs.",
+              "start_line": 43
+            }
+          ]
+        },
+        {
+          "file": "security-groups.tf",
+          "summary": {
+            "Successes": 0,
+            "Failures": 1
+          },
+          "findings": [
+            {
+              "id": "AWS-0124",
+              "severity": "LOW",
+              "title": "Missing description for security group rule.",
+              "start_line": 14
+            }
+          ]
+        }
+      ]
+    },
+    "ssh": {
+      "target": "trivy-exercises/ssh-test",
+      "results": [
+        {
+          "file": ".",
+          "summary": {
+            "Successes": 71,
+            "Failures": 0
+          },
+          "findings": []
+        }
+      ]
+    },
+    "before": {
+      "target": "Temporary reconstructed before-fix fixture; not published",
+      "results": [
+        {
+          "file": ".",
+          "summary": {
+            "Successes": 70,
+            "Failures": 0
+          },
+          "findings": []
+        },
+        {
+          "file": "main.tf",
+          "summary": {
+            "Successes": 0,
+            "Failures": 1
+          },
+          "findings": [
+            {
+              "id": "AWS-0107",
+              "severity": "HIGH",
+              "title": "Security groups should not allow unrestricted ingress to SSH or RDP from any IP address.",
+              "start_line": 10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "private_state_inventory": {
+    "note": "Resource addresses only. This snapshot is not a current AWS inventory.",
+    "managed_addresses": [
+      "aws_network_acl.private",
+      "aws_network_acl_association.private",
+      "aws_network_acl_rule.private_inbound_response",
+      "aws_network_acl_rule.private_outbound_https",
+      "aws_route_table.private",
+      "aws_route_table_association.private",
+      "aws_security_group.app",
+      "aws_security_group.private",
+      "aws_subnet.app",
+      "aws_subnet.private",
+      "aws_vpc.lab",
+      "aws_vpc_security_group_egress_rule.private_to_app_https",
+      "aws_vpc_security_group_ingress_rule.app_from_private_https"
+    ]
+  }
+}
