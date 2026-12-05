@@ -17,6 +17,7 @@
 | E-11 | Ubuntu EC2, EBS and EICE provisioning milestones | Recorded participant details and prior lab summary | README EC2 section |
 | E-12 | Completed resource cleanup | Separate AWS Console cleanup task, 2 December 2026 | `cleanup-status.md` |
 | E-13 | EC2/EBS metered usage covered by credits | Cleanup follow-up, 3 December 2026 | Qualitative budget context |
+| E-14 | Cleanup inventory, retained network/IAM and Free Plan | Live authorized AWS Console inspection, 5 December 2026 | Live re-verification section in `cleanup-status.md` |
 
 ## Evidence handling
 

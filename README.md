@@ -66,7 +66,7 @@ This provisioning and lifecycle exercise used **Canonical Ubuntu Server 24.04 LT
 
 Recorded milestones include instance start/stop operations, **3/3 health checks**, an **EC2 Instance Connect Endpoint (EICE)** in **Available** state and temporary EICE SSH rules. The exercise demonstrates private-instance provisioning, management-path preparation and resource lifecycle control.
 
-The separate cleanup task recorded completion on **2 December 2026**: EC2 terminated; root EBS deleted; EICE and its temporary SG deleted; temporary SSH ingress removed; original TCP 443 access preserved. VPC, subnet, routing and security-baseline work remained intact. See the [dated cleanup record](cleanup-status.md).
+The separate cleanup task recorded completion on **2 December 2026**: EC2 terminated; root EBS deleted; EICE and its temporary SG deleted; temporary SSH ingress removed; original TCP 443 access preserved. VPC, subnet, routing and security-baseline work remained intact. The cleanup baseline and preserved network/IAM resources were re-verified in the AWS Console on **5 December 2026**. See the [dated cleanup record](cleanup-status.md).
 
 ## Project documentation
 
