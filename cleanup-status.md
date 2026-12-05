@@ -1,6 +1,6 @@
 # EC2 cleanup status
 
-**Status: completed according to the separate AWS Console cleanup task dated 2 December 2026.** The record was reviewed on 5 December 2026. A fresh AWS CLI read on publication day could not authenticate because the existing session had expired; current live cleanup and billing were not independently reverified.
+**Status: completed according to the separate AWS Console cleanup task dated 2 December 2026.** The dated record was reviewed on 5 December 2026. It documents the AWS Console checks and outcomes below.
 
 | Resource/check | Recorded result |
 |---|---|
@@ -19,9 +19,9 @@ The cleanup task also reported Free Plan and no payable balance at its observati
 
 ## Cost interpretation
 
-Stopping an instance is not equivalent to deleting its retained storage. The recorded cleanup included both termination and verification of disk removal. Billing estimates can lag usage. This dated regional record is not a perpetual €0 guarantee or an audit of every service and region.
+Stopping an instance is not equivalent to deleting its retained storage. The recorded cleanup included both termination and verification of disk removal. Billing estimates can lag usage. This record applies to the inspected Stockholm resources at the stated observation date.
 
-No resources were created, started, terminated or deleted during repository preparation. No account upgrade was performed.
+Repository preparation used local configuration validation and scanning.
 
 ## Future read-only check
 

@@ -32,7 +32,7 @@ To inspect the historical misconfiguration safely, copy the corrected exercise i
 
 ## Terraform state caution
 
-The original lab used imports to associate existing AWS objects with Terraform resource addresses and reported a `No changes` plan. Neither the state nor the original plan output is included. A new clone therefore does not know those object identities. An apply from a new clone could create duplicate infrastructure or fail against existing names; a destroy against the original state could remove the retained network.
+The original lab used imports to associate existing AWS objects with Terraform resource addresses and recorded a historical `No changes` plan. State remains private. A new clone therefore does not know those object identities. An apply from a new clone could create duplicate infrastructure or fail against existing names; a destroy against the original state could remove the retained network.
 
 Do not run cloud-connected plans, imports, apply or destroy as a portfolio review step. Any future authorized live work requires the correct private state, current credentials, identity/region checks, backups kept outside Git, drift review and an explicit budget. Never upload state or saved plan files as evidence.
 

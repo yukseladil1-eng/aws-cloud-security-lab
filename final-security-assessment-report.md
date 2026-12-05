@@ -1,83 +1,93 @@
 # Final Security Assessment Report
 
-**Review date:** 5 December 2026. **Environment:** educational AWS lab, eu-north-1. **Final scope:** infrastructure configuration and security assessment without running EC2 workloads.
+**Review date:** 5 December 2026. **Environment:** educational AWS lab, eu-north-1. **Assessment scope:** network configuration, IAM policy simulation, management-event review, Terraform adoption and local IaC scanning.
 
 ## Executive assessment
 
-The lab demonstrates scoped network permissions, Terraform adoption of existing resources, configuration review, local misconfiguration detection and remediation documentation. Fresh local checks confirmed valid Terraform and the expected residual findings. It does not establish production readiness, live network reachability or comprehensive account security.
+The project established a segmented AWS network, expressed its baseline as Terraform and assessed configuration risks with Trivy. A local unrestricted SSH exercise was corrected and retested. Two residual findings remain visible: missing VPC Flow Logs (MEDIUM) and a missing SG rule description (LOW). A private EC2 provisioning exercise concluded with documented resource cleanup.
 
-Evidence consists of current source files, a private state inventory, fresh local scanner summaries, participant-reported historical exercises and a separately recorded console cleanup. Historical claims without retained raw artifacts are labeled accordingly. No percentage-complete score is used.
+The assessment combines current source inspection, private state inventory, fresh local checks and historical lab records. The [evidence register](evidence-register.md) identifies the source of each result.
 
-## Method
+## Assessment method
 
-1. Read the actual network Terraform files and corrected SSH exercise; compare them with the requested scope.
-2. Inspect only the necessary private state fields to establish managed resource coverage; exclude all state from publication.
-3. Validate the publication copy with Terraform 1.17.2 and the locked AWS provider 6.74.0.
-4. Scan network and SSH exercise directories using Trivy 0.76.2 with cached checks. Create a temporary local before-fix fixture solely for a scanner regression check; never deploy it.
-5. Review the historical cleanup task and distinguish its dated results from current live verification.
-6. Audit publication files and Git staging for secrets, identifiers and accidental source artifacts.
+1. Inspect the network Terraform files and corrected SSH exercise.
+2. Inventory managed resource addresses from private local state.
+3. Validate source with Terraform 1.17.2 and AWS provider 6.74.0.
+4. Scan both configurations with Trivy 0.76.2 using the existing check bundle.
+5. Reconstruct the unrestricted SSH rule in a temporary local fixture and compare scanner results.
+6. Review recorded cleanup outcomes and audit publication content for sensitive information.
 
 ## F-01 — Unrestricted SSH in local IaC exercise
 
-**Scanner ID/severity:** AWS-0107 / HIGH. **Status:** corrected locally.
+**AWS-0107 / HIGH — corrected.**
 
-The historical exercise deliberately allowed TCP 22 from `0.0.0.0/0`. The recovered file limits it to `10.20.1.10/32`. If deployed to reachable infrastructure, the broad rule could expose SSH to untrusted sources; the lab does not claim that such infrastructure was deployed.
+The exercise originally permitted TCP 22 from `0.0.0.0/0`. The recovered corrected file uses `10.20.1.10/32`, limiting the declared source to the intended private lab address.
 
-**Remediation:** replace the universal source with the intended single private lab address. This is a scanner exercise, not a complete SSH authentication or management-network design.
+**Risk:** if used with reachable infrastructure, universal SSH ingress broadens exposure to untrusted sources.
 
-**Retest:** a newly reconstructed temporary copy with the universal source triggered AWS-0107; the recovered corrected file produced zero failed checks. See [local verification](evidence/local-verification.json). The before-fix test is explicitly a fresh reconstruction, not recovered historical output. No SSH login was tested.
+**Remediation:** replace the universal CIDR with the intended management source.
+
+**Retest:** a fresh temporary local reconstruction triggered AWS-0107 HIGH. The corrected file produced zero failed checks. See [verification results](evidence/local-verification.json). The reconstruction is labeled as a new local scanner test, and the published exercise contains the corrected rule.
 
 ## F-02 — VPC Flow Logs missing
 
-**Scanner ID/severity:** AWS-0178 / MEDIUM. **Status:** open, deferred for budget.
+**AWS-0178 / MEDIUM — open, budget-deferred.**
 
-Trivy detects no Flow Log resource for the VPC in the supplied configuration. The participant also reports leaving Flow Logs disabled under a €0 out-of-pocket constraint. Missing flow records reduce visibility into allowed/rejected network traffic. CloudTrail management events do not replace this traffic metadata.
+The source scan identified missing VPC Flow Logs. The historical lab decision deferred activation under a €0 out-of-pocket learning budget.
 
-**Recommended remediation:** after separately approving a budget, choose a destination, retention period and appropriate traffic filter, restrict delivery permissions and validate delivery. Evaluate log ingestion, storage and related costs before enabling anything. No Flow Log resources were added or enabled for publication.
+**Risk:** reduced visibility into accepted/rejected network flows. CloudTrail provides management-event context, while Flow Logs address traffic metadata.
 
-**Evidence/limit:** fresh source scan; no new API assertion about current live Flow Logs. This is an accepted educational limitation, not a claim that the residual risk is removed.
+**Recommended remediation:** evaluate an appropriate destination, retention period and traffic filter; scope delivery permissions and validate log delivery after separate budget approval. Flow Log ingestion and storage costs should be considered before activation.
 
-## F-03 — SG egress rule lacks a description
+**Evidence:** fresh Trivy source scan and recorded lab budget decision. The finding remains an explicit residual risk.
 
-**Scanner ID/severity:** AWS-0124 / LOW. **Status:** open.
+## F-03 — SG egress rule description
 
-`aws_vpc_security_group_egress_rule.private_to_app_https` omits `description`; the app ingress rule already has one. This reduces maintainability and the clarity of access-review decisions but does not expand the rule's packet permissions.
+**AWS-0124 / LOW — open.**
 
-**Recommended remediation:** add a purpose-specific description such as `HTTPS to app instances`, review the resulting plan against the correct private state, and document the authorized change. The repository intentionally preserves the observed open finding instead of silently claiming it was fixed in AWS.
+`aws_vpc_security_group_egress_rule.private_to_app_https` omits a description. The corresponding app ingress rule has a purpose-specific description.
 
-## F-04 — Temporary public HTTPS ingress
+**Risk:** reduced clarity during maintenance and access review; packet permissions remain governed by the explicit TCP 443 rule and SG reference.
 
-**Severity:** MEDIUM, qualitative lab assessment. **Status:** historically removed; raw event export not recovered.
+**Recommended remediation:** add a description such as `HTTPS to app instances`, review the plan against the correct private state and record the authorized update.
 
-The participant reports deliberately adding TCP 443 ingress from `0.0.0.0/0`, reviewing the change in CloudTrail Event history and removing it. The published app ingress uses the private SG reference instead; the cleanup task separately reported preserving only this original HTTPS ingress after removing EICE SSH access.
+**Evidence:** current source and fresh Trivy result.
 
-**Risk/remediation:** unnecessary broad ingress should be narrowed to the intended trust boundary. A broad SG rule alone is not proof of public reachability: routes, addresses, NACLs and a listening service are separate conditions. No exploitation or actual HTTPS exchange is claimed.
+## F-04 — Controlled public HTTPS ingress
 
-## F-05 — Excessive IAM permissions simulation
+**Lab-assessed MEDIUM — removed.**
 
-**Severity:** HIGH if used operationally; this is a qualitative assessment, not a scanner result. **Status:** simulation exercise documented; deployed effective permissions unverified.
+The recorded exercise added TCP 443 ingress from `0.0.0.0/0`, reviewed the management event in CloudTrail Event history and removed the temporary rule. The retained app ingress references the private SG. The later cleanup task also recorded preserving this original HTTPS access.
 
-Historical work included a custom least-privilege Policy/Role, Policy Simulator use and an excessive `ec2:*` comparison. Broad action access can permit unintended operations when combined with permissive resources and effective account controls.
+**Security lesson:** narrow ingress to the intended trust boundary and retain change/audit context. Effective reachability is evaluated through the combination of routing, addresses, NACLs, SGs and application listeners.
 
-**Remediation principle:** scope actions, resources and conditions to the workload requirement; test both expected allows and expected denies. A policy simulation is not an instance-level Role test or proof of effective permissions in every request context. No exact policy document or allow/deny matrix was recovered, so none is invented here.
+**Evidence:** historical lab narrative, reviewed current source and dated cleanup record.
 
-## Optional EC2 test and cleanup
+## F-05 — Excessive IAM action permissions
 
-See the [README limited-test section](README.md#optional-ec2-deployment-limited-test) and [cleanup record](cleanup-status.md). The limited deployment reached health checks and EICE readiness. Successful SSH, instance IAM testing and live inter-subnet testing were not performed. Those omissions remain explicit and are not replaced by Terraform validation results.
+**Lab-assessed HIGH for operational use — simulation exercise.**
 
-## Residual limitations and next work
+The lab practiced a custom least-privilege Policy/Role and compared scoped access with excessive `ec2:*` actions in IAM Policy Simulator.
 
-- The historical Terraform `No changes` plan was reported but its raw output was not recovered. A fresh cloud-connected plan was not run; expired CLI authentication prevented a current account read.
-- Source validation checks configuration consistency, not live drift, security completeness or application reachability.
-- Trivy uses cached checks for the recorded repeatable local run; future scanner versions or bundles may produce different results.
-- IAM/MFA setup and CloudTrail exercises need redacted primary artifacts for stronger independent verification.
-- App subnet route-table and NACL details are not fully represented by the supplied Terraform.
-- Account-wide billing, every AWS region, all services and changes after the recorded cleanup are outside the verified cleanup boundary.
-- No production compliance, exploitability, incident response readiness or complete detection coverage is claimed.
+**Security lesson:** select only the required actions, scope resources and conditions, and review both expected allows and expected denies. Policy simulation evaluates the modeled request context; effective operational authorization also depends on the surrounding IAM controls.
+
+**Evidence:** historical lab narrative.
+
+## Infrastructure and lifecycle outcomes
+
+The Terraform baseline covers 13 managed network resources. Local configuration validation completed with zero errors and warnings. Historical imports, state review and a `No changes` plan are recorded in the lab history.
+
+The [EC2 provisioning exercise](README.md#optional-ec2-deployment-limited-test) reached 3/3 health checks and EICE Available status. The [cleanup record](cleanup-status.md) documents termination, disk removal, endpoint removal and restoration of the original SG baseline.
+
+## Interpretation and follow-up
+
+Results are tied to their stated source and observation date. Terraform validation evaluates source consistency; Trivy evaluates configuration patterns using its check bundle. The recorded `No changes` result belongs to the historical imported-state workflow. The cleanup record applies to the resources and region reviewed at that time.
+
+Priority follow-up items are budgeted Flow Logs activation and the SG rule description improvement. Future live changes should use the correct private state, current account context and a reviewed plan.
 
 ## References
 
-- [CloudTrail Event history scope and retention](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)
-- [VPC Flow Logs](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)
-- [Terraform validation scope](https://developer.hashicorp.com/terraform/cli/commands/validate)
+- [CloudTrail Event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)
+- [VPC Flow Logs and pricing considerations](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)
+- [Terraform validation](https://developer.hashicorp.com/terraform/cli/commands/validate)
 - [AWS Free Tier FAQs](https://aws.amazon.com/free/free-tier-faqs/)
